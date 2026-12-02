@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, parse_qs
 HOST, PORT = '127.0.0.1', 8765
 MAX_BYTES = 500_000_000
 MODEL_NAME = os.getenv('VIDEO_LENS_MODEL', 'small')
+ALLOWED_ORIGIN = os.getenv('VIDEO_LENS_ORIGIN', '').rstrip('/')
 CACHE = Path(os.getenv('LOCALAPPDATA') or Path.home() / '.cache') / 'VideoLens' / 'models'
 SUFFIXES = {'.mp3','.m4a','.wav','.mp4','.webm','.flac','.ogg','.mpeg','.mpga'}
 LOCK = threading.Lock()
@@ -31,6 +32,7 @@ def transcribe(path, language):
 class Handler(BaseHTTPRequestHandler):
     def allowed_origin(self):
         origin = self.headers.get('Origin','')
+        if ALLOWED_ORIGIN: return not origin or origin == ALLOWED_ORIGIN
         return not origin or (origin.startswith('chrome-extension://') and len(origin.removeprefix('chrome-extension://')) == 32 and all(c in 'abcdefghijklmnop' for c in origin.removeprefix('chrome-extension://')))
     def respond(self, code, obj):
         data = json.dumps(obj, ensure_ascii=False).encode('utf-8')

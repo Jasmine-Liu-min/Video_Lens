@@ -37,6 +37,7 @@ echo First-time setup: installing dependencies. Internet required.
 "%VPY%" -m pip install --disable-pip-version-check -r "%~dp0local-asr\requirements.txt"
 if errorlevel 1 goto failed
 :launch
+if /i "%~1"=="--setup-only" exit /b 0
 echo Starting Video Lens local service...
 "%VPY%" -u "%~dp0local-asr\server.py"
 if errorlevel 1 goto failed

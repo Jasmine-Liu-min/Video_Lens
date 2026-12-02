@@ -1,3 +1,7 @@
+# v0.3.2 更新：插件内按需自动启动本地 Whisper
+
+先阅读 ZIP 根目录的 `先看这里.md`，首次运行 `Setup_Video_Lens_AutoStart.bat` 注册本机组件。之后点击开始转写时自动启动，v0.3.1 手动脚本仅为后备。
+
 # v0.3.1 更新：本地免费转写
 
 默认使用 Windows 本地 faster-whisper 服务。请阅读 ZIP 根目录的 `先看这里.md`，双击 `Start_Video_Lens_ASR.bat`。以下为 v0.3 原功能文档；其中云端转写限制仅适用于可选 OpenAI 模式。

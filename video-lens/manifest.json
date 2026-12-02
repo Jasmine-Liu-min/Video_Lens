@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Video Lens · 视频精读",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "B站视频精读：逐字稿、语音转写、AI 重点、画面笔记。",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -9,7 +9,8 @@
     "scripting",
     "sidePanel",
     "storage",
-    "tabs"
+    "tabs",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "https://www.bilibili.com/*",
