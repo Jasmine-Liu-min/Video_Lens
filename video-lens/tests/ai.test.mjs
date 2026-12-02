@@ -1,0 +1,16 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {generateReading,parseCompletion} from '../ai.js';
+const lines=[{id:1,text:'证据'}];
+const value={summary:'总结',takeaways:['收获'],chapters:[],highlights:[{line_id:1,title:'有效'},{line_id:999,title:'虚构'}]};
+const response=(content,finish_reason='stop')=>({choices:[{finish_reason,message:{content}}]});
+const valid=response(JSON.stringify(value));
+const mock=(responses,calls)=>async(url,options)=>{calls.push(JSON.parse(options.body));const data=responses.shift();return {ok:true,json:async()=>data};};
+const args={key:'test-not-a-real-key',model:'deepseek-v4-flash',title:'测试',goal:'',text:'#1 证据',lines};
+test('valid result; bogus source ID discarded',()=>{assert.equal(parseCompletion(valid,lines).highlights.length,1);});
+test('truncated string triggers bounded retry and larger budget',async()=>{const calls=[],retries=[];const result=await generateReading({...args,fetcher:mock([response('{"summary":"未完成','length'),valid],calls),onRetry:r=>retries.push(r)});assert.equal(result.summary,'总结');assert.equal(calls.length,2);assert.equal(calls[0].model,'deepseek-flash');assert.equal(calls[0].thinking.type,'disabled');assert.equal(calls[1].max_tokens,16000);assert.equal(retries.length,1);});
+test('malformed JSON despite stop, and blank output, each recover',async()=>{for(const raw of ['{"summary":"未完成','   ']){const calls=[];assert.equal((await generateReading({...args,fetcher:mock([response(raw),valid],calls)})).summary,'总结');assert.equal(calls.length,2);}});
+test('incomplete schema and repeated failure do not save partial results',async()=>{const calls=[];await assert.rejects(generateReading({...args,fetcher:mock([response('{"summary":"只有总结"}'),response('{"summary":"未完成')],calls)}),/已自动重试一次/);assert.equal(calls.length,2);});
+test('HTTP auth failure is not retried',async()=>{let n=0;await assert.rejects(generateReading({...args,fetcher:async()=>{n++;return {ok:false,status:401,json:async()=>({error:{message:'bad key'}})};}}),/401/);assert.equal(n,1);});
+test('content filter is not retried',async()=>{const calls=[];await assert.rejects(generateReading({...args,fetcher:mock([response('','content_filter')],calls)}),/content_filter/);assert.equal(calls.length,1);});
+test('valid first response does not retry',async()=>{const calls=[];await generateReading({...args,fetcher:mock([valid],calls)});assert.equal(calls.length,1);});
