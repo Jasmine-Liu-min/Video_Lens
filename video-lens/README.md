@@ -1,3 +1,7 @@
+# v0.3.1 更新：本地免费转写
+
+默认使用 Windows 本地 faster-whisper 服务。请阅读 ZIP 根目录的 `先看这里.md`，双击 `Start_Video_Lens_ASR.bat`。以下为 v0.3 原功能文档；其中云端转写限制仅适用于可选 OpenAI 模式。
+
 # Video Lens · 视频精读工作台 v0.2.0
 
 面向 B 站知识类视频的本地 Chrome / Edge 扩展原型，支持已有字幕提取、逐字稿、AI 章节/总结/Highlights、原文时间戳定位、星标收藏、笔记和 Markdown 导出；新增视频进度联动、原文重点高亮和本地精读档案。使用自有 DeepSeek API Key，不包含后端，不依赖 npm 或编译。

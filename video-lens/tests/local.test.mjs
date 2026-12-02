@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import {localHealth,transcribeLocal,validateMedia} from '../media.js';
+let request;
+globalThis.fetch=async(url,options)=>{if(url.endsWith('/health'))return {ok:true,json:async()=>({service:'video-lens-local-asr',version:1,model:'small',state:'idle'})};request={url,options};return {ok:true,json:async()=>({duration:2,segments:[{start:0,end:2,text:'你好'}]})};};
+assert.equal((await localHealth()).model,'small');const result=await transcribeLocal(new File(['test-audio'],'课程.mp4'),'zh');assert.equal(result.lines[0].text,'你好');assert.equal(request.options.headers['X-Video-Lens'],'local-asr-v1');assert.ok(request.url.includes('language=zh'));assert.equal(request.options.body.name,'课程.mp4');assert.doesNotThrow(()=>validateMedia({size:100_000_000,name:'x.mp4'},500_000_000));assert.throws(()=>validateMedia({size:500_000_001,name:'x.mp4'},500_000_000));globalThis.fetch=async()=>{throw Error('offline')};await assert.rejects(localHealth(),/未连接/);console.log('PASS: local API health, file transport, timestamp mapping, limits and connection errors');
