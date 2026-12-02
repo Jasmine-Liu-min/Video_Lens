@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Video Lens · 视频精读",
-  "version": "0.2.0",
-  "description": "在 B 站边看边读：逐字稿、AI 总结、可溯源重点与笔记。",
+  "version": "0.3.0",
+  "description": "B站视频精读：逐字稿、语音转写、AI 重点、画面笔记。",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
@@ -15,7 +15,8 @@
     "https://www.bilibili.com/*",
     "https://api.bilibili.com/*",
     "https://*.hdslb.com/*",
-    "https://api.deepseek.com/*"
+    "https://api.deepseek.com/*",
+    "https://api.openai.com/*"
   ],
   "background": {
     "service_worker": "background.js",

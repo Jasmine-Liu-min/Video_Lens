@@ -15,7 +15,7 @@ async function getDoc(url,trackLang){
  if(!data){try{data=check(await bili('/x/player/v2?'+new URLSearchParams(params)));}catch(e){errors.push(e.message);}}
  if(!data)throw Error('字幕接口不可用：'+errors.join('；'));
  const tracks=(data.subtitle?.subtitles||[]).filter(t=>t.subtitle_url);
- if(!tracks.length)throw Error(data.need_login_subtitle?'B站要求登录才能访问字幕。请先登录 B 站并确认播放器有字幕；若仍失败，可手动导入。':'没有可读取的字幕轨。可能未生成字幕或接口访问受限，可手动导入。');
+ if(!tracks.length)return {key:`${v.bvid}:${page.cid}`,originalId:target.id,url:`https://www.bilibili.com/video/${v.bvid}/?p=${target.p}`,title:v.title+(v.pages.length>1?` · P${target.p} ${page.part}`:''),author:v.owner?.name||'',duration:page.duration,source:'暂无字幕',lines:[],noSub:true,notice:data.need_login_subtitle?'B站字幕需要登录。请先登录，或转写有权使用的本地音视频。':'没有可读取的字幕。可转写有权使用的本地音视频。'};
  const track=tracks.find(t=>t.lan===trackLang)||tracks.find(t=>t.lan==='zh-CN')||tracks.find(t=>/^zh|^ai-zh/i.test(t.lan))||tracks[0];
  const su=new URL(track.subtitle_url.startsWith('//')?'https:'+track.subtitle_url:track.subtitle_url);if(su.protocol!=='https:'||!/(^|\.)(hdslb\.com|bilibili\.com)$/.test(su.hostname))throw Error('字幕地址不在允许的 B站域名中。');
  const payload=await json(su.href,{credentials:'include'});const lines=normalize(payload.body);if(!lines.length)throw Error('字幕轨为空。');
