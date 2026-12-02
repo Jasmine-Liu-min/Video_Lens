@@ -41,9 +41,10 @@ export function importText(raw){
   return normalize(text.split('\n').filter(l=>l.trim()).map(l=>{const m=l.match(/^\[?(\d{1,3}:\d{2}(?::\d{2})?)\]?\s+(.+)$/);return {from:m?seconds(m[1]):null,text:m?m[2]:l};}));
 }
 export function cleanAI(raw,lines){
+  raw=raw&&typeof raw==='object'?raw:{};
   const ids=new Set(lines.map(l=>l.id)); const clip=(v,n)=>String(v??'').trim().slice(0,n);
-  const highlights=(Array.isArray(raw.highlights)?raw.highlights:[]).map(h=>({id:Number(h.line_id),title:clip(h.title,80),reason:clip(h.reason,350),type:clip(h.type,20)||'重点'})).filter(h=>ids.has(h.id)&&h.title);
-  const chapters=(Array.isArray(raw.chapters)?raw.chapters:[]).map(h=>({id:Number(h.line_id),title:clip(h.title,80),summary:clip(h.summary,500)})).filter(h=>ids.has(h.id)&&h.title);
+  const highlights=(Array.isArray(raw.highlights)?raw.highlights:[]).filter(h=>h&&typeof h==='object').map(h=>({id:Number(h?.line_id??h?.id),title:clip(h.title,80),reason:clip(h.reason,350),type:clip(h.type,20)||'重点'})).filter(h=>ids.has(h.id)&&h.title);
+  const chapters=(Array.isArray(raw.chapters)?raw.chapters:[]).filter(h=>h&&typeof h==='object').map(h=>({id:Number(h?.line_id??h?.id),title:clip(h.title,80),summary:clip(h.summary,500)})).filter(h=>ids.has(h.id)&&h.title);
   return {summary:clip(raw.summary,5000),takeaways:(Array.isArray(raw.takeaways)?raw.takeaways:[]).map(t=>clip(t,500)).filter(Boolean).slice(0,10),highlights:[...new Map(highlights.map(h=>[h.id,h])).values()].slice(0,20),chapters:chapters.slice(0,20)};
 }
 export function formatMarkdown(doc,notes){const byId=new Map(doc.lines.map(l=>[l.id,l]));const a=doc.ai;return [`# ${doc.title}`,`来源：${doc.url||'手动导入'}`,`字幕来源：${doc.source||'未知'}`,a?`\n## 内容总结\n${a.summary}\n\n${a.takeaways.map(t=>'- '+t).join('\n')}\n\n## Highlights\n${a.highlights.map(h=>{const l=byId.get(h.id);return `- [${stamp(l?.from)}] **${h.title}**：${h.reason}\n  > ${l?.text||''}`;}).join('\n')}`:'',`\n## 我的收藏\n${notes.map(n=>`- [${stamp(n.from)}] ${n.text}`).join('\n')}`,`\n## 逐字稿\n${doc.lines.map(l=>`[${stamp(l.from)}] ${l.text}`).join('\n')}`].join('\n');}
