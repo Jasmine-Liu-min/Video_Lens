@@ -1,0 +1,40 @@
+# Local secrets and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+config.local.json
+# Python environments and caches
+.venv/
+venv/
+asr-venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Model weights, audio, generated files and logs
+models/
+.cache/
+*.log
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.webm
+*.safetensors
+*.onnx
+*.bin
+# Native build outputs and local registration
+*.exe
+*.dll
+native-host/
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Build packages
+node_modules/
+dist/
+*.zip
